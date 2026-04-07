@@ -6,7 +6,7 @@ const Spark = ({ data, w = 100, h = 24, color = "#0EA5E9" }) => {
   if (data.length < 2) return null;
   const mn = Math.min(...data), mx = Math.max(...data), rg = mx - mn || 1;
   const pts = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - mn) / rg) * h * 0.85 - h * 0.05}`).join(" ");
-  return <svg width={w} height={h}><polygon points={`0,${h} ${pts} ${w},${h}`} fill={`${color}15`}/><polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></svg>;
+  return <svg width={w} height={h} style={{ maxWidth: "100%" }}><polygon points={`0,${h} ${pts} ${w},${h}`} fill={`${color}15`}/><polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></svg>;
 };
 
 const InfoCard = ({ value, label, color = "#0EA5E9", icon, sub }) => (
@@ -66,7 +66,8 @@ const AttnMat = ({ weights, tokens, head, setHead }) => {
           </button>
         ))}
       </div>
-      <div style={{ display: "inline-flex" }}>
+      <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+        <div style={{ display: "inline-flex", minWidth: "fit-content" }}>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
           {tokens.map((t, r) => (
             <div key={r} style={{ height: 32, display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: 6 }}>
@@ -92,7 +93,7 @@ const AttnMat = ({ weights, tokens, head, setHead }) => {
               <div key={r} style={{ display: "flex" }}>
                 {tokens.map((t2, c) => {
                   const msk = c > r;
-                  const w = isL && weights[head]?.w[c] || 0;
+                  const w = (isL && weights[head]?.w[c]) || 0;
                   return (
                     <div key={c} style={{
                       width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", margin: 0.5,
@@ -107,6 +108,7 @@ const AttnMat = ({ weights, tokens, head, setHead }) => {
             );
           })}
         </div>
+      </div>
       </div>
       <div style={{ display: "flex", gap: 12, marginTop: 8, fontSize: 13, color: "#64748B" }}>
         <span>■ koyu = yüksek dikkat</span>
@@ -211,14 +213,14 @@ const Pipeline = ({ steps, active }) => (
 );
 
 const CodeBlock = ({ code, title }) => (
-  <div style={{ background: "#0A0F1A", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)", overflow: "hidden" }}>
+  <div style={{ background: "#0A0F1A", borderRadius: 12, border: "1px solid rgba(255,255,255,0.06)", overflow: "hidden", maxWidth: "100%" }}>
     <div style={{ padding: "6px 14px", background: "rgba(255,255,255,.03)", borderBottom: "1px solid rgba(255,255,255,.06)", display: "flex", alignItems: "center", gap: 6 }}>
       <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#EF4444" }} />
       <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#F59E0B" }} />
       <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#10B981" }} />
       <span style={{ marginLeft: 6, fontSize: 13, color: "#475569" }}>{title || "microgpt.py"}</span>
     </div>
-    <pre style={{ margin: 0, padding: 16, fontSize: 14.5, lineHeight: 1.7, fontFamily: "'Fira Code', monospace", color: "#94A3B8", whiteSpace: "pre-wrap", overflowX: "auto" }}>{code}</pre>
+    <pre style={{ margin: 0, padding: 16, fontSize: 14.5, lineHeight: 1.7, fontFamily: "'Fira Code', monospace", color: "#94A3B8", whiteSpace: "pre-wrap", wordBreak: "break-word", overflowX: "auto", maxWidth: "100%" }}>{code}</pre>
   </div>
 );
 
@@ -230,7 +232,7 @@ const DimFlow = ({ activeIdx = -1 }) => {
     { l: "MLP↓", d: "[16]", c: "#EC4899" }, { l: "Out", d: "[28]", c: "#EF4444" }
   ];
   return (
-    <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 4 }}>
+    <div style={{ display: "flex", alignItems: "center", flexWrap: "nowrap", gap: 4, overflowX: "auto", paddingBottom: 2 }}>
       {dims.map((d, i) => (
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 4 }}>
           <div style={{

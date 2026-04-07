@@ -96,6 +96,9 @@ const COURSES = [
 ];
 
 export default function App() {
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth : 1280
+  );
   const [lang, setLang] = useState('tr');
   const [tab, setTab] = useState("lecture");
   const [prereqSub, setPrereqSub] = useState("linalg");
@@ -139,6 +142,16 @@ export default function App() {
   const [instructorMode, setInstructorMode] = useState(false);
   const [showLessonPlan, setShowLessonPlan] = useState(false);
   const [showCheatSheet, setShowCheatSheet] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const isMobile = viewportWidth <= 768;
+  const isNarrow = viewportWidth <= 480;
 
   // Track section completion
   useEffect(() => {
@@ -251,10 +264,29 @@ export default function App() {
         <div style={{ position: "absolute", bottom: "-15%", left: "-5%", width: "40%", height: "40%", background: "radial-gradient(circle,rgba(99,102,241,.04) 0%,transparent 70%)", filter: "blur(120px)" }} />
       </div>
 
-      <div style={{ position: "relative", zIndex: 1, maxWidth: 1280, margin: "0 auto", padding: "20px 28px" }}>
+      <div style={{ position: "relative", zIndex: 1, maxWidth: 1280, margin: "0 auto", padding: isNarrow ? "14px 10px" : isMobile ? "16px 14px" : "20px 28px" }}>
 
         {/* ─── HEADER ──────────────────────────────────────────────── */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
+        <div style={{ display: "flex", alignItems: isMobile ? "stretch" : "center", justifyContent: "space-between", flexDirection: isMobile ? "column" : "row", marginBottom: 24, flexWrap: "wrap", gap: 12, position: "relative" }}>
+          {isMobile && (
+            <button onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')} style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              padding: "8px 12px",
+              borderRadius: 10,
+              cursor: "pointer",
+              fontSize: 13,
+              fontWeight: 600,
+              fontFamily: "'DM Sans', sans-serif",
+              transition: "all .35s",
+              border: "1px solid rgba(255,255,255,0.15)",
+              background: "rgba(255,255,255,0.05)",
+              color: "#94A3B8",
+            }}>
+              {lang === 'tr' ? '🇬🇧 EN' : '🇹🇷 TR'}
+            </button>
+          )}
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ width: 50, height: 50, borderRadius: 16, background: "linear-gradient(135deg,#0EA5E9,#6366F1)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 29, fontWeight: 800, boxShadow: "0 4px 28px rgba(14,165,233,.35)", color: "#fff" }}>μ</div>
             <div>
@@ -262,13 +294,13 @@ export default function App() {
               <p style={{ margin: 0, fontSize: 15, color: "#64748B" }}>{lang === 'tr' ? 'Sıfırdan GPT — 243 satır saf Python • İnteraktif Ders Notu & Laboratuvar' : 'GPT from Scratch — 243 lines of pure Python • Interactive Lecture Notes & Lab'}</p>
             </div>
           </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "nowrap", overflowX: isMobile ? "auto" : "visible", paddingBottom: isMobile ? 4 : 0, width: isMobile ? "100%" : "auto" }}>
             <TabBtn id="prereq" label={lang === 'tr' ? "Ön Bilgi" : "Prereqs"} emoji="🧩" />
             <TabBtn id="lecture" label={lang === 'tr' ? "Ders Notları" : "Lectures"} emoji="📖" />
             <TabBtn id="generate" label={lang === 'tr' ? "Üretim Lab" : "Generation Lab"} emoji="⚡" />
             <TabBtn id="train" label={lang === 'tr' ? "Eğitim Lab" : "Training Lab"} emoji="📈" />
             <TabBtn id="arch" label={lang === 'tr' ? "Mimari" : "Architecture"} emoji="🧠" />
-            <button onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')} style={{
+            {!isMobile && <button onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')} style={{
               padding: "10px 16px", borderRadius: 12, cursor: "pointer", fontSize: 14, fontWeight: 600,
               fontFamily: "'DM Sans', sans-serif", transition: "all .35s",
               border: "1px solid rgba(255,255,255,0.15)",
@@ -276,7 +308,7 @@ export default function App() {
               color: "#94A3B8",
             }}>
               {lang === 'tr' ? '🇬🇧 EN' : '🇹🇷 TR'}
-            </button>
+            </button>}
             <button onClick={() => setGlossaryOpen(!glossaryOpen)} style={{
               padding: "10px 20px", borderRadius: 12, cursor: "pointer", fontSize: 16, fontWeight: 600,
               fontFamily: "'DM Sans', sans-serif", transition: "all .35s",
@@ -320,9 +352,9 @@ export default function App() {
           const loc = lang === "tr" ? activeLesson.tr : activeLesson.en;
           const chapters = loc.chapters;
           return (
-          <div style={{ display: "flex", gap: 20 }}>
+          <div style={{ display: "flex", gap: 20, flexDirection: isMobile ? "column" : "row" }}>
             {/* ─── Left Sidebar ─── */}
-            <div style={{ width: 220, flexShrink: 0 }}>
+            <div style={{ width: isMobile ? "100%" : 220, flexShrink: 0 }}>
               <div style={{ fontSize: 13, color: "#475569", textTransform: "uppercase", letterSpacing: ".14em", marginBottom: 10, fontWeight: 600 }}>{lang === "tr" ? "Ön Gereksinimler" : "Prerequisites"}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 16 }}>
                 {lessonKeys.map(key => {
@@ -410,9 +442,9 @@ export default function App() {
         {/* LECTURE TAB                                                */}
         {/* ═══════════════════════════════════════════════════════════ */}
         {tab === "lecture" && (
-          <div style={{ display: "flex", gap: 20 }}>
+          <div style={{ display: "flex", gap: 20, flexDirection: isMobile ? "column" : "row" }}>
             {/* Week sidebar */}
-            <div style={{ width: 220, flexShrink: 0 }}>
+            <div style={{ width: isMobile ? "100%" : 220, flexShrink: 0 }}>
               {/* Overall progress */}
               {(() => {
                 const totalSections = WEEKS.reduce((s, w) => s + w.sections.length, 0);
@@ -524,14 +556,14 @@ export default function App() {
                   })}
                 </div>
                 {/* Section title indicator */}
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6, padding: "0 2px" }}>
-                  <span style={{ fontSize: 14, color: currentWeek.color, fontWeight: 600 }}>{sectionIdx + 1}. {tx(currentSection?.title, lang)}</span>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: isMobile ? "flex-start" : "center", flexDirection: isMobile ? "column" : "row", marginTop: 6, padding: "0 2px", gap: isMobile ? 8 : 0 }}>
+                  <span style={{ fontSize: isMobile ? 13 : 14, color: currentWeek.color, fontWeight: 600 }}>{sectionIdx + 1}. {tx(currentSection?.title, lang)}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", width: isMobile ? "100%" : "auto" }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, color: "#F59E0B" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#F59E0B", display: "inline-block" }} /> kendin dene</span>
                     <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, color: "#10B981" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10B981", display: "inline-block" }} /> {lang === "tr" ? "gerçek kod" : "real code"}</span>
                     <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, color: "#8B5CF6" }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#8B5CF6", display: "inline-block" }} /> {lang === "tr" ? "köprü/analoji" : "bridge/analogy"}</span>
-                    <span style={{ fontSize: 12, color: "#475569" }}>{sectionIdx + 1}/{currentWeek.sections.length}</span>
-                    <button onClick={() => setInstructorMode(!instructorMode)} style={{ fontSize: 11, padding: "2px 8px", borderRadius: 6, border: `1px solid ${instructorMode ? "rgba(251,191,36,0.4)" : "rgba(255,255,255,0.08)"}`, background: instructorMode ? "rgba(251,191,36,0.1)" : "transparent", color: instructorMode ? "#FBBF24" : "#475569", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, marginLeft: 4 }}>
+                    <span style={{ fontSize: 12, color: "#475569", marginLeft: isMobile ? "auto" : 0 }}>{sectionIdx + 1}/{currentWeek.sections.length}</span>
+                    <button onClick={() => setInstructorMode(!instructorMode)} style={{ fontSize: 11, padding: isMobile ? "5px 10px" : "2px 8px", borderRadius: 6, border: `1px solid ${instructorMode ? "rgba(251,191,36,0.4)" : "rgba(255,255,255,0.08)"}`, background: instructorMode ? "rgba(251,191,36,0.1)" : "transparent", color: instructorMode ? "#FBBF24" : "#475569", cursor: "pointer", fontFamily: "inherit", fontWeight: 600, marginLeft: isMobile ? 0 : 4, marginTop: isMobile ? 2 : 0, marginRight: isMobile ? 0 : undefined }}>
                       🎓 {instructorMode ? (lang === "tr" ? "Hoca Modu ✓" : "Instructor ✓") : (lang === "tr" ? "Hoca Modu" : "Instructor")}
                     </button>
                   </div>
@@ -712,7 +744,7 @@ export default function App() {
             </div>
 
             {/* Main content grid */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 260px", gap: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 260px", gap: 16 }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 {/* Generated tokens */}
                 <div style={{ background: "rgba(255,255,255,0.02)", borderRadius: 16, border: "1px solid rgba(255,255,255,0.06)", padding: 18 }}>
@@ -810,7 +842,7 @@ export default function App() {
             </div>
 
             {/* Stats row */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 10 }}>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? (isNarrow ? "1fr" : "repeat(2,1fr)") : "repeat(5,1fr)", gap: 10 }}>
               <InfoCard value={tStep} label={lang === "tr" ? "Adım" : "Step"} color="#0EA5E9" icon="⏱" sub="/300" />
               <InfoCard value={tLoss.length ? tLoss[tLoss.length - 1].toFixed(3) : "—"} label="Loss" color="#F59E0B" icon="📉" />
               <InfoCard value={(0.01 * (1 - tStep / 300)).toFixed(4)} label="Learning Rate" color="#8B5CF6" icon="🎯" />
@@ -818,7 +850,7 @@ export default function App() {
               <InfoCard value={tSamp.length} label={lang === "tr" ? "Üretilen" : "Generated"} color="#EC4899" icon="✦" />
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "5fr 2fr", gap: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "5fr 2fr", gap: 16 }}>
               {/* Loss curve */}
               <div style={{ background: "rgba(255,255,255,0.02)", borderRadius: 16, border: "1px solid rgba(255,255,255,0.06)", padding: 20 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
@@ -909,22 +941,22 @@ export default function App() {
             </div>
 
             {/* Content grid */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 16, minWidth: 0 }}>
               {/* Explanation */}
-              <div style={{ background: "rgba(255,255,255,0.02)", borderRadius: 16, border: `1px solid ${ARCH_STEPS[archIdx].color}20`, padding: 28 }}>
+              <div style={{ background: "rgba(255,255,255,0.02)", borderRadius: 16, border: `1px solid ${ARCH_STEPS[archIdx].color}20`, padding: isMobile ? 18 : 28, minWidth: 0, overflowX: "hidden", maxWidth: "100%" }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 18 }}>
                   <div style={{ width: 50, height: 50, borderRadius: 14, background: ARCH_STEPS[archIdx].color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 27, fontWeight: 800, color: "#fff", flexShrink: 0, boxShadow: `0 4px 20px ${ARCH_STEPS[archIdx].color}40` }}>
                     {ARCH_STEPS[archIdx].icon}
                   </div>
-                  <div>
-                    <h2 style={{ margin: 0, fontSize: 25, fontWeight: 800, color: ARCH_STEPS[archIdx].color }}>{ARCH_STEPS[archIdx].title}</h2>
+                  <div style={{ minWidth: 0, maxWidth: "100%" }}>
+                    <h2 style={{ margin: 0, fontSize: isMobile ? 20 : 25, fontWeight: 800, color: ARCH_STEPS[archIdx].color, overflowWrap: "anywhere" }}>{ARCH_STEPS[archIdx].title}</h2>
                     <p style={{ margin: "2px 0 0", fontSize: 15, color: "#94A3B8" }}>{tx(ARCH_STEPS[archIdx].sub, lang)}</p>
                   </div>
                 </div>
-                <p style={{ fontSize: 17, lineHeight: 1.8, color: "#CBD5E1", margin: "0 0 16px" }}>{tx(ARCH_STEPS[archIdx].desc, lang)}</p>
+                <p style={{ fontSize: isMobile ? 15 : 17, lineHeight: isMobile ? 1.72 : 1.8, color: "#CBD5E1", margin: "0 0 16px", wordBreak: "break-word", overflowWrap: "anywhere", maxWidth: isMobile ? "36ch" : "none" }}>{tx(ARCH_STEPS[archIdx].desc, lang)}</p>
                 <div style={{ background: "rgba(0,0,0,.2)", borderRadius: 12, padding: 14, marginBottom: 16 }}>
                   <div style={{ fontSize: 13, color: ARCH_STEPS[archIdx].color, fontWeight: 600, marginBottom: 6, textTransform: "uppercase", letterSpacing: ".1em" }}>{lang==="tr"?"Detay":"Detail"}</div>
-                  <p style={{ fontSize: 15, lineHeight: 1.7, color: "#94A3B8", margin: 0 }}>{tx(ARCH_STEPS[archIdx].detail, lang)}</p>
+                  <p style={{ fontSize: 15, lineHeight: isMobile ? 1.65 : 1.7, color: "#94A3B8", margin: 0, wordBreak: "break-word", overflowWrap: "anywhere", maxWidth: isMobile ? "38ch" : "none" }}>{tx(ARCH_STEPS[archIdx].detail, lang)}</p>
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button onClick={() => setArchIdx(Math.max(0, archIdx - 1))} disabled={archIdx === 0} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(255,255,255,.08)", background: "transparent", color: archIdx > 0 ? "#94A3B8" : "#1E293B", fontSize: 14, fontWeight: 600, cursor: archIdx > 0 ? "pointer" : "not-allowed", fontFamily: "inherit" }}>←</button>
@@ -933,7 +965,7 @@ export default function App() {
               </div>
 
               {/* Code + dim flow */}
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
                 <div style={{ flex: 1 }}>
                   <CodeBlock code={ARCH_STEPS[archIdx].code} />
                 </div>
@@ -949,7 +981,7 @@ export default function App() {
         {/* Footer */}
         <div style={{ marginTop: 32, borderTop: "1px solid rgba(255,255,255,0.06)", padding: "24px 0 16px" }}>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 24, marginBottom: 16 }}>
-            <div style={{ textAlign: "center", minWidth: 240 }}>
+            <div style={{ textAlign: "center", minWidth: isMobile ? "100%" : 240 }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: "#0EA5E9", letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 6 }}>
                 {lang === "tr" ? "👨‍🏫 Geliştirici" : "👨‍🏫 Created by"}
               </div>
